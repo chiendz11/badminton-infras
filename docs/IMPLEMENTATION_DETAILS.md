@@ -11,7 +11,7 @@
 | PostgreSQL | independent identity/booking/commerce instances; optional enabled AI instance; forced SSL; encryption, backup retention, final snapshot, deletion protection |
 | Cache | private TLS/at-rest-encrypted Valkey, AUTH from existing secret, configurable replicas/failover/backups |
 | Messaging | private Amazon MQ RabbitMQ with AMQPS, bootstrap secret, retained operator-managed vhost/user/queue setup |
-| Registry | 11 immutable ECR repos, scan on push, expire untagged leftovers while retaining tagged rollback history |
+| Registry | 14 immutable ECR repos (11 services + 3 Prisma migration images), scan on push, expire untagged leftovers while retaining tagged rollback history |
 | IAM | exact service-account IRSA; ESO reads only application secrets; ExternalDNS modifies only the owned zone; vendored AWS LB controller policy; `storage-service` S3 media bucket role; app push-only ECR role; GitOps image-read role |
 | Secrets | PayOS/LLM/OAuth/integration containers and 9 per-backend runtime containers; operator values, no plaintext tfvars |
 | Argo | Helm chart/version/values, resource health customizations, read-only plan RBAC, separate root chart, main/applications target |
