@@ -48,7 +48,7 @@ Notification -> MongoDB
 Storage      -> MongoDB metadata
 Booking/Social/Identity -> Redis/Valkey
 Domain events -> RabbitMQ
-Storage -> Cloudinary
+Storage -> Amazon S3 (IRSA) / LocalStack S3
 Booking -> PayOS
 AI -> hosted/local LLM + Booking Core read-only API
 ```
@@ -412,7 +412,6 @@ Ví dụ:
 
 ```text
 badminton/prod/payos
-badminton/prod/cloudinary
 badminton/prod/llm
 badminton/prod/internal-service-auth
 badminton/prod/rabbitmq
@@ -440,9 +439,10 @@ Cần tối thiểu cho:
 external-secrets
 external-dns
 aws-load-balancer-controller
+storage-service (S3 media bucket)
 ```
 
-Workload app chỉ có IRSA khi thật sự gọi AWS API. Ví dụ storage-service chuyển sang S3 thì mới cấp S3 role riêng.
+Workload app chỉ có IRSA khi thật sự gọi AWS API (`storage-service` dùng IRSA đọc/ghi S3 media bucket).
 
 ## 19. Domain/edge
 
@@ -548,7 +548,7 @@ Contract chỉ chứa non-secret values:
 }
 ```
 
-Không chứa DB password, LLM key, PayOS key, Cloudinary key.
+Không chứa DB password, LLM key, PayOS key, secret ứng dụng.
 
 ## 22. Outputs
 
@@ -805,8 +805,8 @@ training lifecycle
 Redis/Valkey
 RabbitMQ
 11 ECR repositories
+S3 media bucket + IRSA
 PayOS secret
-Cloudinary secret
 LLM provider secret
 MongoDB integration
 ```

@@ -7,13 +7,13 @@
 | Remote state/OIDC | bootstrap root with local-first migration, KMS rotation, versioning, blocked public access, TLS-only bucket policy, exact GitHub subjects |
 | Network | two/three AZ subnet layout; private worker/data subnets; public ALB subnets; optional cost-controlled interface endpoints; S3 gateway endpoint |
 | EKS | v21 module, private workers, restricted public/private API, audit/control-plane logs, VPC CNI NetworkPolicy support, managed nodes, IRSA, role access entries |
-| Storage | EBS CSI with its own role; GitOps owns gp3 StorageClass/PVC |
+| Storage | EBS CSI with its own role; private AES-256 S3 media bucket with TLS-only policy and lifecycle rules; GitOps owns gp3 StorageClass/PVC |
 | PostgreSQL | independent identity/booking/commerce instances; optional enabled AI instance; forced SSL; encryption, backup retention, final snapshot, deletion protection |
 | Cache | private TLS/at-rest-encrypted Valkey, AUTH from existing secret, configurable replicas/failover/backups |
 | Messaging | private Amazon MQ RabbitMQ with AMQPS, bootstrap secret, retained operator-managed vhost/user/queue setup |
 | Registry | 11 immutable ECR repos, scan on push, expire untagged leftovers while retaining tagged rollback history |
-| IAM | exact service-account IRSA; ESO reads only application secrets; ExternalDNS modifies only the owned zone; vendored AWS LB controller policy; app push-only ECR role; GitOps image-read role |
-| Secrets | PayOS/Cloudinary/LLM/OAuth/integration containers and 9 per-backend runtime containers; operator values, no plaintext tfvars |
+| IAM | exact service-account IRSA; ESO reads only application secrets; ExternalDNS modifies only the owned zone; vendored AWS LB controller policy; `storage-service` S3 media bucket role; app push-only ECR role; GitOps image-read role |
+| Secrets | PayOS/LLM/OAuth/integration containers and 9 per-backend runtime containers; operator values, no plaintext tfvars |
 | Argo | Helm chart/version/values, resource health customizations, read-only plan RBAC, separate root chart, main/applications target |
 | Handoff | strict shared platform schema, non-secret output allow-list, protected apply, contract-only artifact, App-token dispatch |
 

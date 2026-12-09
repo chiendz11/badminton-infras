@@ -147,10 +147,15 @@
     "storage-service": {
       "dockerfile": "services/storage-service/Dockerfile",
       "context": ".",
+      "command": [
+        "dumb-init",
+        "node",
+        "dist/main.js"
+      ],
       "port": 3000,
       "kind": "Deployment",
-      "source_status": "stub",
-      "default_enabled": false,
+      "source_status": "implemented",
+      "default_enabled": true,
       "migration": null
     }
   }

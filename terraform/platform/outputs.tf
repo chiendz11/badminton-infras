@@ -8,6 +8,7 @@ locals {
     database              = { for service, db in aws_db_instance.postgres : service => { host = db.address, port = db.port, name = db.db_name, master_secret_arn = db.master_user_secret[0].secret_arn } }
     redis_endpoint        = aws_elasticache_replication_group.main.primary_endpoint_address
     rabbitmq_endpoint     = aws_mq_broker.rabbitmq.instances[0].endpoints[0]
+    media_storage         = { bucket = aws_s3_bucket.media.id, arn = aws_s3_bucket.media.arn, region = var.aws_region }
     roles                 = { for key, role in aws_iam_role.service_account : key => role.arn }
     publishers            = { app = aws_iam_role.app_publisher.arn, reader = aws_iam_role.gitops_reader.arn }
     images                = { for service, repo in aws_ecr_repository.services : service => repo.repository_url }
@@ -98,7 +99,19 @@ output "secret_arns" {
 }
 
 output "irsa" {
-  value = { for key in ["external_secrets", "external_dns", "aws_load_balancer_controller", "image_updater"] : key => aws_iam_role.service_account[key].arn }
+  value = { for key in ["external_secrets", "external_dns", "aws_load_balancer_controller", "image_updater", "storage_service"] : key => aws_iam_role.service_account[key].arn }
+}
+
+output "media_bucket_name" {
+  value = aws_s3_bucket.media.id
+}
+
+output "media_bucket_arn" {
+  value = aws_s3_bucket.media.arn
+}
+
+output "storage_service_role_arn" {
+  value = aws_iam_role.service_account["storage_service"].arn
 }
 
 output "public_domain_name" {
