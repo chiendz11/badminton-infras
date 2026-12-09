@@ -804,7 +804,7 @@ training lifecycle
 3 PostgreSQL ownership boundaries
 Redis/Valkey
 RabbitMQ
-11 ECR repositories
+14 ECR repositories (11 services + 3 migration images)
 S3 media bucket + IRSA
 PayOS secret
 LLM provider secret
