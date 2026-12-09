@@ -53,6 +53,10 @@ module "eks" {
       desired_size     = var.node_desired_size
       capacity_type    = "ON_DEMAND"
       metadata_options = { http_endpoint = "enabled", http_tokens = "required", http_put_response_hop_limit = 1 }
+      tags = {
+        "k8s.io/cluster-autoscaler/enabled"       = "true"
+        "k8s.io/cluster-autoscaler/${local.name}" = "owned"
+      }
     }
   }
 }

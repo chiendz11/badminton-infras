@@ -1,19 +1,22 @@
 {
   "schema_version": "1.0.0",
   "source_repository": "chiendz11/badminton_system",
-  "source_git_sha": "e033577779bcc903600f23b5a2487d2eccea4ab1",
-  "captured_on": "2026-11-22",
+  "source_git_sha": "85112ebd165d5061dac771b68f472e093f5666bb",
+  "captured_on": "2026-12-09",
   "files": {
     "services/booking-core/Dockerfile": "a37977e0288a9d7190129be151d7a93f6d8193e3d158ee6852e47f8417a208fc",
-    "services/ai-service/Dockerfile": "1c33de1b9bf0fd593cd50731fddeba531847ae6bf58573a6ed078cf430a85654",
+    "services/ai-service/Dockerfile": "40666d10f15750dd59ec5c99a500ed89e62e151c888117f6a3d8d0a187001650",
     "services/api-gateway/Dockerfile": "3019e8e11c882d00834f7d2d7f1dbec9a208b9ec6576a2b59924078e48aaa2eb",
     "services/content-service/Dockerfile": "f0075300fbc1b2f48e796d70d2c33dad3abe9197ee1a90e4058c1c619a300046",
     "services/identity/Dockerfile": "d9f4da055b8c1e1e2301e2ed129b3f67d688d65242abea93de97b72ffe46505a",
-    "apps/web/Dockerfile": "4a6cbc4c37edbcb328400bfc939b405b1012d4cc9d1ccefe932fe3572cc18eb2",
-    "apps/admin/Dockerfile": "07a2a90ef821a79e9c57a6eebed57e8ca2aec407dee9d020edce79dd6b7af839",
-    "compose.yml": "2a4d9bc1605e8b9de65cd241de63d9f1a8cae2cc68bb4719198e7ed806c075d3",
+    "services/notification-service/Dockerfile": "458d6f9cf54402b798c296af45fc9fdc6bdb202917e6f9050eb0fe67db609de7",
+    "services/social-service/Dockerfile": "52db3257a84d2ce4a596622d85103a01dcb6e34e35045c07905b37253005bd9c",
+    "services/storage-service/Dockerfile": "ac9311a9e22fc6c976ddb1bbcddac6b72c5686ac8fbabb35273941ac0c985932",
+    "apps/web/Dockerfile": "b6050c60bd225fb97b329833c3619470eb3d2d28b441baa759bf0f984db8330e",
+    "apps/admin/Dockerfile": "c70a183b53d6ddc2c4e6113cd2ad6504c09ffcaedc613d3bfefd00085850be4b",
+    "compose.yml": "c1c2d37cf8361197b197aba4f74ded36eb3517852b6f51b870954a0f68a88c47",
     "pnpm-workspace.yaml": "e196253288356a3b78d2d88daf6bfd2e70eb519a4dd36ddbbece029420dbd993",
-    "package.json": "fd922c20f8e50153200daaad483d17da8ab4810c80e0bf9c375891e6d2bee5a5"
+    "package.json": "b0b07a1dbc6ee5d9028da93a6f6714184738f885f3eb870b179d4c3ffca44aec"
   },
   "semantics": "Reviewed committed interfaces and container build inputs at the exact Git revision. Local CI/build/prepare verify HEAD and hashes."
 }

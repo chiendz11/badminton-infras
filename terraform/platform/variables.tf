@@ -154,3 +154,27 @@ variable "mongodb_allowed_cidrs" {
   default     = []
   description = "Explicit Atlas/managed MongoDB destination CIDRs; Mongo workloads remain gated when empty."
 }
+variable "enable_media_cdn" {
+  type    = bool
+  default = true
+}
+variable "enable_waf" {
+  type    = bool
+  default = true
+}
+variable "waf_rate_limit_per_5min" {
+  type    = number
+  default = 2000
+}
+variable "enable_vpc_flow_logs" {
+  type    = bool
+  default = true
+}
+variable "enable_alb_access_logs" {
+  type    = bool
+  default = true
+}
+variable "log_retention_days" {
+  type    = number
+  default = 30
+}

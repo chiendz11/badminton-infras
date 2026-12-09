@@ -31,5 +31,7 @@ locals {
     ebs_csi                      = { namespace = "kube-system", name = "ebs-csi-controller-sa" }
     image_updater                = { namespace = "argocd", name = "argocd-image-updater-controller" }
     storage_service              = { namespace = "badminton", name = "storage-service" }
+    cluster_autoscaler           = { namespace = "kube-system", name = "cluster-autoscaler" }
+    fluent_bit                   = { namespace = "monitoring", name = "fluent-bit" }
   }
 }

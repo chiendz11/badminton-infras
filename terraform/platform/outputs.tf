@@ -8,16 +8,28 @@ locals {
     database              = { for service, db in aws_db_instance.postgres : service => { host = db.address, port = db.port, name = db.db_name, master_secret_arn = db.master_user_secret[0].secret_arn } }
     redis_endpoint        = aws_elasticache_replication_group.main.primary_endpoint_address
     rabbitmq_endpoint     = aws_mq_broker.rabbitmq.instances[0].endpoints[0]
-    media_storage         = { bucket = aws_s3_bucket.media.id, arn = aws_s3_bucket.media.arn, region = var.aws_region }
-    roles                 = { for key, role in aws_iam_role.service_account : key => role.arn }
-    publishers            = { app = aws_iam_role.app_publisher.arn, reader = aws_iam_role.gitops_reader.arn }
-    images                = { for service, repo in aws_ecr_repository.services : service => repo.repository_url }
-    secrets               = { for key, secret in aws_secretsmanager_secret.application : key => secret.arn }
+    media_storage = {
+      bucket          = aws_s3_bucket.media.id
+      arn             = aws_s3_bucket.media.arn
+      region          = var.aws_region
+      cdn_domain_name = var.enable_media_cdn ? aws_cloudfront_distribution.media[0].domain_name : null
+      cdn_base_url    = var.enable_media_cdn ? "https://${aws_cloudfront_distribution.media[0].domain_name}" : null
+    }
+    roles      = { for key, role in aws_iam_role.service_account : key => role.arn }
+    publishers = { app = aws_iam_role.app_publisher.arn, reader = aws_iam_role.gitops_reader.arn }
+    images     = { for service, repo in aws_ecr_repository.services : service => repo.repository_url }
+    secrets    = { for key, secret in aws_secretsmanager_secret.application : key => secret.arn }
     ingress = {
       public_domain_name     = local.public_domain_name
       admin_domain_name      = local.admin_domain_name
       route53_zone_id        = local.route53_zone_id
       public_certificate_arn = local.public_certificate_arn
+      waf_web_acl_arn        = var.enable_waf ? aws_wafv2_web_acl.edge[0].arn : null
+      alb_logs_bucket_name   = var.enable_alb_access_logs ? aws_s3_bucket.alb_logs[0].id : null
+    }
+    observability = {
+      vpc_flow_log_group  = var.enable_vpc_flow_logs ? aws_cloudwatch_log_group.vpc_flow_logs[0].name : null
+      container_log_group = "/badminton/${var.environment}/containers"
     }
   }
 }
@@ -99,7 +111,7 @@ output "secret_arns" {
 }
 
 output "irsa" {
-  value = { for key in ["external_secrets", "external_dns", "aws_load_balancer_controller", "image_updater", "storage_service"] : key => aws_iam_role.service_account[key].arn }
+  value = { for key in ["external_secrets", "external_dns", "aws_load_balancer_controller", "image_updater", "storage_service", "cluster_autoscaler", "fluent_bit"] : key => aws_iam_role.service_account[key].arn }
 }
 
 output "media_bucket_name" {
@@ -110,8 +122,28 @@ output "media_bucket_arn" {
   value = aws_s3_bucket.media.arn
 }
 
+output "media_cdn_base_url" {
+  value = var.enable_media_cdn ? "https://${aws_cloudfront_distribution.media[0].domain_name}" : null
+}
+
 output "storage_service_role_arn" {
   value = aws_iam_role.service_account["storage_service"].arn
+}
+
+output "waf_web_acl_arn" {
+  value = var.enable_waf ? aws_wafv2_web_acl.edge[0].arn : null
+}
+
+output "alb_logs_bucket_name" {
+  value = var.enable_alb_access_logs ? aws_s3_bucket.alb_logs[0].id : null
+}
+
+output "cluster_autoscaler_role_arn" {
+  value = aws_iam_role.service_account["cluster_autoscaler"].arn
+}
+
+output "fluent_bit_role_arn" {
+  value = aws_iam_role.service_account["fluent_bit"].arn
 }
 
 output "public_domain_name" {
