@@ -92,6 +92,42 @@ resource "aws_iam_role_policy" "storage_service_media" {
   role   = aws_iam_role.service_account["storage_service"].id
   policy = data.aws_iam_policy_document.storage_service_media.json
 }
+resource "aws_iam_role_policy" "cluster_autoscaler" {
+  name = "manage-node-group-capacity"
+  role = aws_iam_role.service_account["cluster_autoscaler"].id
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Effect   = "Allow"
+        Action   = ["autoscaling:DescribeAutoScalingGroups", "autoscaling:DescribeAutoScalingInstances", "autoscaling:DescribeLaunchConfigurations", "autoscaling:DescribeScalingActivities", "autoscaling:DescribeTags", "ec2:DescribeImages", "ec2:DescribeInstanceTypes", "ec2:DescribeLaunchTemplateVersions", "ec2:GetInstanceTypesFromInstanceRequirements", "eks:DescribeNodegroup"]
+        Resource = "*"
+      },
+      {
+        Effect   = "Allow"
+        Action   = ["autoscaling:SetDesiredCapacity", "autoscaling:TerminateInstanceInAutoScalingGroup"]
+        Resource = "*"
+        Condition = {
+          StringEquals = {
+            "aws:ResourceTag/k8s.io/cluster-autoscaler/${local.name}" = "owned"
+          }
+        }
+      }
+    ]
+  })
+}
+resource "aws_iam_role_policy" "fluent_bit" {
+  name = "ship-container-logs"
+  role = aws_iam_role.service_account["fluent_bit"].id
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect   = "Allow"
+      Action   = ["logs:CreateLogGroup", "logs:CreateLogStream", "logs:PutLogEvents", "logs:DescribeLogStreams"]
+      Resource = "arn:aws:logs:${var.aws_region}:${data.aws_caller_identity.current.account_id}:log-group:/badminton/${var.environment}/*"
+    }]
+  })
+}
 data "aws_iam_policy_document" "publisher_trust" {
   statement {
     actions = ["sts:AssumeRoleWithWebIdentity"]

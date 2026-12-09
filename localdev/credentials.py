@@ -164,6 +164,7 @@ def seed_localstack_secrets():
             "jwt_secret": jwt_secret,
             "metrics_token": metrics_token,
             "internal_service_token": internal_token,
+            "redis_url": "redis://redis:6379/0",
         },
         "badminton/prod/identity-service-runtime": {
             "jwt_secret": jwt_secret,
@@ -198,6 +199,7 @@ def seed_localstack_secrets():
             "internal_service_token": internal_token,
             "mongodb_uri": "mongodb://mongo:27017/badminton_notification",
             "rabbitmq_url": "amqp://guest:guest@rabbitmq:5672/",
+            "redis_url": "redis://redis:6379/0",
         },
         "badminton/prod/storage-service-runtime": {
             "jwt_secret": jwt_secret,

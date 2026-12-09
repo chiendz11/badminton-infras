@@ -67,7 +67,7 @@
         "-g",
         "daemon off;"
       ],
-      "port": 80,
+      "port": 8080,
       "kind": "Deployment",
       "source_status": "implemented",
       "default_enabled": true,
@@ -81,7 +81,7 @@
         "-g",
         "daemon off;"
       ],
-      "port": 80,
+      "port": 8080,
       "kind": "Deployment",
       "source_status": "implemented",
       "default_enabled": true,
@@ -129,19 +129,29 @@
     "notification-service": {
       "dockerfile": "services/notification-service/Dockerfile",
       "context": ".",
+      "command": [
+        "dumb-init",
+        "node",
+        "dist/main.js"
+      ],
       "port": 3000,
       "kind": "Deployment",
-      "source_status": "stub",
-      "default_enabled": false,
+      "source_status": "implemented",
+      "default_enabled": true,
       "migration": null
     },
     "social-service": {
       "dockerfile": "services/social-service/Dockerfile",
       "context": ".",
+      "command": [
+        "dumb-init",
+        "node",
+        "dist/main.js"
+      ],
       "port": 3000,
       "kind": "Deployment",
-      "source_status": "stub",
-      "default_enabled": false,
+      "source_status": "implemented",
+      "default_enabled": true,
       "migration": null
     },
     "storage-service": {

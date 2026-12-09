@@ -57,4 +57,31 @@ spec:
     name: http
   selector:
     app: localstack
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: localstack-s3
+  namespace: localstack
+  annotations:
+    cert-manager.io/cluster-issuer: badminton-local-ca
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/proxy-body-size: "12m"
+spec:
+  ingressClassName: nginx
+  tls:
+  - hosts:
+    - s3.badminton.local
+    secretName: localstack-s3-tls
+  rules:
+  - host: s3.badminton.local
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: localstack
+            port:
+              number: 4566
 

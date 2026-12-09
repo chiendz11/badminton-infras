@@ -76,6 +76,8 @@ class PolicyHandoff(unittest.TestCase):
             storage_secret = secrets_payload["badminton/prod/storage-service-runtime"]
             self.assertEqual(storage_secret["aws_access_key_id"], "test")
             self.assertEqual(storage_secret["aws_secret_access_key"], "test")
+            self.assertEqual(secrets_payload["badminton/prod/api-gateway-runtime"]["redis_url"], "redis://redis:6379/0")
+            self.assertEqual(secrets_payload["badminton/prod/notification-service-runtime"]["redis_url"], "redis://redis:6379/0")
 
             buckets_payload = json.loads(mock_kube.call_args_list[1].kwargs["stdin"])
             self.assertEqual(buckets_payload["buckets"], [credentials.LOCAL_MEDIA_BUCKET])
