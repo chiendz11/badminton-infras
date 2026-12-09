@@ -77,6 +77,21 @@ resource "aws_iam_role_policy" "image_updater_ecr" {
     ]
   })
 }
+data "aws_iam_policy_document" "storage_service_media" {
+  statement {
+    actions   = ["s3:ListBucket", "s3:GetBucketLocation"]
+    resources = [aws_s3_bucket.media.arn]
+  }
+  statement {
+    actions   = ["s3:GetObject", "s3:PutObject", "s3:DeleteObject"]
+    resources = ["${aws_s3_bucket.media.arn}/*"]
+  }
+}
+resource "aws_iam_role_policy" "storage_service_media" {
+  name   = "manage-media-bucket"
+  role   = aws_iam_role.service_account["storage_service"].id
+  policy = data.aws_iam_policy_document.storage_service_media.json
+}
 data "aws_iam_policy_document" "publisher_trust" {
   statement {
     actions = ["sts:AssumeRoleWithWebIdentity"]

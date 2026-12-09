@@ -59,6 +59,27 @@ class PolicyHandoff(unittest.TestCase):
             self.assertEqual(entry["password"], "github_pat_example_secret_12345")
             self.assertEqual((self.root / "secrets/image-updater-pat").stat().st_mode & 0o777, 0o600)
 
+    def test_seed_localstack_uses_s3_and_never_seeds_cloudinary(self):
+        with tempfile.TemporaryDirectory() as folder:
+            local = Path(folder)
+            with (
+                patch.object(credentials, "LOCAL", local),
+                patch.object(credentials, "DEFAULT_PAT_PATH", local / "missing-pat"),
+                patch.object(credentials, "kube") as mock_kube,
+            ):
+                credentials.initialize()
+                credentials.seed_localstack_secrets()
+
+            self.assertEqual(mock_kube.call_count, 2)
+            secrets_payload = json.loads(mock_kube.call_args_list[0].kwargs["stdin"])
+            self.assertNotIn("badminton/prod/cloudinary", secrets_payload)
+            storage_secret = secrets_payload["badminton/prod/storage-service-runtime"]
+            self.assertEqual(storage_secret["aws_access_key_id"], "test")
+            self.assertEqual(storage_secret["aws_secret_access_key"], "test")
+
+            buckets_payload = json.loads(mock_kube.call_args_list[1].kwargs["stdin"])
+            self.assertEqual(buckets_payload["buckets"], [credentials.LOCAL_MEDIA_BUCKET])
+
 
 if __name__ == "__main__":
     unittest.main()

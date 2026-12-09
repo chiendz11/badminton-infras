@@ -10,6 +10,7 @@ from .common import CONTRACT, LOCAL, NAMESPACE, ROOT, apply, kube, read, write_j
 DEFAULT_PAT_PATH = ROOT.parent / "PAT.txt"
 DEFAULT_GITOPS_USERNAME = "chiendz11"
 IMAGE_UPDATER_SECRET_NAME = "badminton/prod/argocd-image-updater-git-creds"
+LOCAL_MEDIA_BUCKET = "badminton-media-local"
 
 
 def initialize():
@@ -65,6 +66,24 @@ print('LocalStack Secrets Manager values synchronized (values not printed).')
         "exec", "-i", "deployment/localstack", "--", "python3", "-c", program,
         namespace="localstack",
         stdin=json.dumps(documents),
+        capture=True,
+    )
+
+
+def _ensure_localstack_s3_buckets(buckets: tuple[str, ...] = (LOCAL_MEDIA_BUCKET,)) -> None:
+    """Create S3 buckets inside LocalStack for local storage-service parity."""
+    program = """import sys,json,boto3
+from botocore.exceptions import ClientError
+s3=boto3.client('s3',endpoint_url='http://localhost:4566',region_name='ap-southeast-1',aws_access_key_id='test',aws_secret_access_key='test')
+for bucket in json.load(sys.stdin).get('buckets',[]):
+ try:s3.head_bucket(Bucket=bucket)
+ except ClientError:s3.create_bucket(Bucket=bucket,CreateBucketConfiguration={'LocationConstraint':'ap-southeast-1'})
+print('LocalStack S3 buckets synchronized.')
+"""
+    kube(
+        "exec", "-i", "deployment/localstack", "--", "python3", "-c", program,
+        namespace="localstack",
+        stdin=json.dumps({"buckets": list(buckets)}),
         capture=True,
     )
 
@@ -126,11 +145,6 @@ def seed_localstack_secrets():
         "badminton/prod/llm": {
             "api_key": creds.get("llm_api_key", "gsk_localmockdemo"),
         },
-        "badminton/prod/cloudinary": {
-            "cloud_name": "local-mock-cloud",
-            "api_key": "local-cloudinary-api-key",
-            "api_secret": "local-cloudinary-api-secret",
-        },
         "badminton/prod/ai-service-runtime": {
             "jwt_secret": jwt_secret,
             "metrics_token": metrics_token,
@@ -190,6 +204,8 @@ def seed_localstack_secrets():
             "metrics_token": metrics_token,
             "internal_service_token": internal_token,
             "mongodb_uri": "mongodb://mongo:27017/badminton_storage",
+            "aws_access_key_id": "test",
+            "aws_secret_access_key": "test",
         },
         "badminton/prod/payos": {
             "client_id": creds.get("payos", {}).get("client_id", "local-payos-client-id"),
@@ -207,9 +223,10 @@ def seed_localstack_secrets():
 
     try:
         _put_localstack_secrets(secrets_to_seed)
-        print("LocalStack AWS Secrets Manager seeded successfully with parity secrets.")
+        _ensure_localstack_s3_buckets()
+        print("LocalStack AWS Secrets Manager and S3 buckets seeded successfully.")
     except Exception as exc:
-        print(f"Warning: Could not seed LocalStack secrets: {exc}")
+        print(f"Warning: Could not seed LocalStack secrets or S3 buckets: {exc}")
 
 
 def install_secrets():

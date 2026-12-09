@@ -20,7 +20,6 @@ RDS passwords use `manage_master_user_password=true` and AWS-managed Secrets Man
 | Name under badminton/prod/ | Expected properties |
 | --- | --- |
 | payos | client_id, api_key, checksum_key |
-| cloudinary | cloud_name, api_key, api_secret |
 | llm | api_key |
 | oauth | client_id, client_secret |
 | internal-service-auth | internal auth material for future consumers |
@@ -39,7 +38,7 @@ The initial GitOps manifests consume **per-component** runtime URLs rather than 
 | social-service | mongodb_uri, redis_url |
 | content-service | mongodb_uri |
 | notification-service | mongodb_uri, rabbitmq_url |
-| storage-service | mongodb_uri |
+| storage-service | mongodb_uri (AWS EKS accesses S3 via IRSA; local k3d also supplies `aws_access_key_id`/`aws_secret_access_key` for LocalStack S3) |
 | ai-service | database_url, redis_url |
 | api-gateway | no DB or payment credentials |
 
