@@ -34,7 +34,7 @@ The initial GitOps manifests consume **per-component** runtime URLs rather than 
 | --- | --- |
 | identity-service | database_url, redis_url, rabbitmq_url |
 | booking-core | database_url, redis_url, rabbitmq_url |
-| commerce-service | database_url, rabbitmq_url |
+| commerce-service | database_url, redis_url, rabbitmq_url |
 | social-service | mongodb_uri, redis_url |
 | content-service | mongodb_uri |
 | notification-service | mongodb_uri, rabbitmq_url |

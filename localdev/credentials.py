@@ -184,6 +184,7 @@ def seed_localstack_secrets():
             "metrics_token": metrics_token,
             "internal_service_token": internal_token,
             "database_url": commerce_db_url,
+            "redis_url": "redis://redis:6379/0",
             "rabbitmq_url": "amqp://guest:guest@rabbitmq:5672/",
         },
         "badminton/prod/social-service-runtime": {
