@@ -32,15 +32,15 @@ The initial GitOps manifests consume **per-component** runtime URLs rather than 
 
 | Component | Additional runtime properties |
 | --- | --- |
-| identity-service | database_url, redis_url, rabbitmq_url |
-| booking-core | database_url, redis_url, rabbitmq_url |
-| commerce-service | database_url, redis_url, rabbitmq_url |
-| social-service | mongodb_uri, redis_url |
-| content-service | mongodb_uri |
-| notification-service | mongodb_uri, rabbitmq_url |
+| identity-service | database_url, redis_url, rabbitmq_url, m2m_clients_json |
+| booking-core | database_url, redis_url, rabbitmq_url, m2m_client_id, m2m_client_secret |
+| commerce-service | database_url, redis_url, rabbitmq_url, m2m_client_id, m2m_client_secret |
+| social-service | mongodb_uri, redis_url, m2m_client_id, m2m_client_secret |
+| content-service | mongodb_uri, m2m_client_id, m2m_client_secret |
+| notification-service | mongodb_uri, rabbitmq_url, m2m_client_id, m2m_client_secret |
 | storage-service | mongodb_uri (AWS EKS accesses S3 via IRSA; local k3d also supplies `aws_access_key_id`/`aws_secret_access_key` for LocalStack S3) |
 | ai-service | database_url, redis_url |
-| api-gateway | no DB or payment credentials |
+| api-gateway | m2m_client_id, m2m_client_secret (no DB or payment credentials) |
 
 Database URLs for Node services use `postgresql://.../<own-db>?sslmode=require` or stricter verified TLS when a trusted CA bundle is supplied. AI uses `postgresql+psycopg://.../ai?sslmode=require`. The AI host must be its **own** RDS, not Booking RDS. Redis URLs use `rediss://` with matching credentials; RabbitMQ uses `amqps://` and percent-encoded `/badminton` vhost. MongoDB credentials are distinct by service/database. Avoid putting credentials into the platform endpoints/ConfigMaps.
 
