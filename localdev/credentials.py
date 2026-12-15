@@ -115,12 +115,92 @@ def _load_optional_image_updater_creds() -> tuple[str, str] | None:
     return None
 
 
+def _default_m2m_secrets() -> dict[str, str]:
+    return {
+        client_id: secrets.token_hex(24)
+        for client_id in (
+            "api-gateway",
+            "booking-core",
+            "commerce-service",
+            "content-service",
+            "social-service",
+            "notification-service",
+        )
+    }
+
+
+def _build_m2m_clients_json(m2m: dict[str, str]) -> str:
+    return json.dumps([
+        {
+            "clientId": "api-gateway",
+            "clientSecret": m2m["api-gateway"],
+            "allowedScopes": ["identity:users:read"],
+            "allowedAudiences": ["badminton-identity-api"],
+        },
+        {
+            "clientId": "booking-core",
+            "clientSecret": m2m["booking-core"],
+            "allowedScopes": ["identity:users:read"],
+            "allowedAudiences": ["badminton-identity-api"],
+        },
+        {
+            "clientId": "commerce-service",
+            "clientSecret": m2m["commerce-service"],
+            "allowedScopes": ["identity:users:read"],
+            "allowedAudiences": ["badminton-identity-api"],
+        },
+        {
+            "clientId": "content-service",
+            "clientSecret": m2m["content-service"],
+            "allowedScopes": ["booking:centers:ownership:read"],
+            "allowedAudiences": ["badminton-booking-core-api"],
+        },
+        {
+            "clientId": "social-service",
+            "clientSecret": m2m["social-service"],
+            "allowedScopes": ["booking:pass-posts:read", "identity:users:directory-read"],
+            "allowedAudiences": ["badminton-booking-core-api", "badminton-identity-api"],
+        },
+        {
+            "clientId": "notification-service",
+            "clientSecret": m2m["notification-service"],
+            "allowedScopes": [
+                "booking:centers:ownership:read",
+                "booking:centers:customers:read",
+                "identity:users:contact-read",
+                "identity:users:directory-read",
+            ],
+            "allowedAudiences": ["badminton-booking-core-api", "badminton-identity-api"],
+        },
+    ])
+
+
 def _load_or_upgrade_credentials() -> dict:
-    """Load local credentials and replace weak dev-placeholder JWT secrets if present."""
+    """Load local credentials and replace weak dev-placeholder JWT/M2M secrets if present."""
     creds = read(LOCAL / "credentials.json")
+    changed = False
     current = str(creds.get("jwt_secret", ""))
     if len(current) < 32 or "local-development" in current or "change-me" in current:
         creds["jwt_secret"] = secrets.token_hex(32)
+        changed = True
+    m2m = creds.get("m2m")
+    if not isinstance(m2m, dict):
+        m2m = {}
+        changed = True
+    for client_id in (
+        "api-gateway",
+        "booking-core",
+        "commerce-service",
+        "content-service",
+        "social-service",
+        "notification-service",
+    ):
+        secret = str(m2m.get(client_id, ""))
+        if len(secret) < 32 or "change-me" in secret:
+            m2m[client_id] = secrets.token_hex(24)
+            changed = True
+    creds["m2m"] = m2m
+    if changed:
         write_json(LOCAL / "credentials.json", creds)
     return creds
 
@@ -140,6 +220,8 @@ def seed_localstack_secrets():
     ai_db_url = f"postgresql+psycopg://ai:{ai_pw}@postgres:5432/ai"
     identity_db_url = f"postgresql://identity:{identity_pw}@postgres:5432/identity?connect_timeout=3&pool_timeout=3"
     commerce_db_url = f"postgresql://commerce:{commerce_pw}@postgres:5432/commerce?connect_timeout=3&pool_timeout=3"
+    m2m = creds["m2m"]
+    m2m_clients_json = _build_m2m_clients_json(m2m)
 
     secrets_to_seed = {
         "badminton/prod/llm": {
@@ -159,12 +241,16 @@ def seed_localstack_secrets():
             "database_url": booking_db_url,
             "redis_url": "redis://redis:6379/0",
             "rabbitmq_url": "amqp://guest:guest@rabbitmq:5672/",
+            "m2m_client_id": "booking-core",
+            "m2m_client_secret": m2m["booking-core"],
         },
         "badminton/prod/api-gateway-runtime": {
             "jwt_secret": jwt_secret,
             "metrics_token": metrics_token,
             "internal_service_token": internal_token,
             "redis_url": "redis://redis:6379/0",
+            "m2m_client_id": "api-gateway",
+            "m2m_client_secret": m2m["api-gateway"],
         },
         "badminton/prod/identity-service-runtime": {
             "jwt_secret": jwt_secret,
@@ -172,12 +258,15 @@ def seed_localstack_secrets():
             "internal_service_token": internal_token,
             "database_url": identity_db_url,
             "rabbitmq_url": "amqp://guest:guest@rabbitmq:5672/",
+            "m2m_clients_json": m2m_clients_json,
         },
         "badminton/prod/content-service-runtime": {
             "jwt_secret": jwt_secret,
             "metrics_token": metrics_token,
             "internal_service_token": internal_token,
             "mongodb_uri": "mongodb://mongo:27017/badminton_content",
+            "m2m_client_id": "content-service",
+            "m2m_client_secret": m2m["content-service"],
         },
         "badminton/prod/commerce-service-runtime": {
             "jwt_secret": jwt_secret,
@@ -186,6 +275,8 @@ def seed_localstack_secrets():
             "database_url": commerce_db_url,
             "redis_url": "redis://redis:6379/0",
             "rabbitmq_url": "amqp://guest:guest@rabbitmq:5672/",
+            "m2m_client_id": "commerce-service",
+            "m2m_client_secret": m2m["commerce-service"],
         },
         "badminton/prod/social-service-runtime": {
             "jwt_secret": jwt_secret,
@@ -193,6 +284,8 @@ def seed_localstack_secrets():
             "internal_service_token": internal_token,
             "mongodb_uri": "mongodb://mongo:27017/badminton_social",
             "redis_url": "redis://redis:6379/0",
+            "m2m_client_id": "social-service",
+            "m2m_client_secret": m2m["social-service"],
         },
         "badminton/prod/notification-service-runtime": {
             "jwt_secret": jwt_secret,
@@ -201,6 +294,8 @@ def seed_localstack_secrets():
             "mongodb_uri": "mongodb://mongo:27017/badminton_notification",
             "rabbitmq_url": "amqp://guest:guest@rabbitmq:5672/",
             "redis_url": "redis://redis:6379/0",
+            "m2m_client_id": "notification-service",
+            "m2m_client_secret": m2m["notification-service"],
         },
         "badminton/prod/storage-service-runtime": {
             "jwt_secret": jwt_secret,
