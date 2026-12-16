@@ -17,8 +17,8 @@ terraform -chdir=terraform/bootstrap init -migrate-state -backend-config=backend
 
 ## 1. Domain (`terraform/domain`)
 
-1. Provide `dns_zone_name`, `public_domain_name`, `admin_domain_name`, or `existing_zone_id`.
-2. For a new delegated zone, apply once with `wait_for_certificate_validation = false`, delegate the NS records at your parent zone/registrar, then apply with `wait_for_certificate_validation = true` to finish ACM DNS validation for both public and admin hostnames.
+1. Provide `zone_name`, `public_domain_name`, `admin_domain_name`, `auth_domain_name`, or `existing_zone_id` (see `environments/domain.tfvars.example`).
+2. For a new delegated zone, apply once with `wait_for_certificate_validation = false`, delegate the NS records at your parent zone/registrar (e.g., Name.com), then apply with `wait_for_certificate_validation = true` to finish ACM DNS validation for public, admin, and auth hostnames.
 
 ## 2. Cloud platform (`terraform/platform`)
 

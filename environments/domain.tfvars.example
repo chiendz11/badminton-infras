@@ -1,7 +1,8 @@
 aws_region = "ap-southeast-1"
-zone_name = "example.com"
-public_domain_name = "badminton.example.com"
-admin_domain_name = "admin.badminton.example.com"
+zone_name = "chienqtdemodeploy.app"
+public_domain_name = "chienqtdemodeploy.app"
+admin_domain_name = "admin.chienqtdemodeploy.app"
+auth_domain_name = "auth.chienqtdemodeploy.app"
 # existing_zone_id = "Z_REPLACE"
-# First new-zone apply: false, delegate NS, then change to true and apply again.
+# First new-zone apply: false, delegate NS at Name.com to Route 53 name_servers, then change to true and apply again.
 wait_for_certificate_validation = true
