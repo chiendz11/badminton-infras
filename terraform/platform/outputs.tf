@@ -22,6 +22,7 @@ locals {
     ingress = {
       public_domain_name     = local.public_domain_name
       admin_domain_name      = local.admin_domain_name
+      auth_domain_name       = local.auth_domain_name
       route53_zone_id        = local.route53_zone_id
       public_certificate_arn = local.public_certificate_arn
       waf_web_acl_arn        = var.enable_waf ? aws_wafv2_web_acl.edge[0].arn : null
@@ -152,6 +153,10 @@ output "public_domain_name" {
 
 output "admin_domain_name" {
   value = local.admin_domain_name
+}
+
+output "auth_domain_name" {
+  value = local.auth_domain_name
 }
 
 output "public_certificate_arn" {
