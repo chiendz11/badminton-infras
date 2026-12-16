@@ -32,7 +32,8 @@ The initial GitOps manifests consume **per-component** runtime URLs rather than 
 
 | Component | Additional runtime properties |
 | --- | --- |
-| identity-service | database_url, redis_url, rabbitmq_url, m2m_clients_json |
+| identity-service | database_url, redis_url, rabbitmq_url, m2m_clients_json (legacy), keycloak_admin_client_id, keycloak_admin_client_secret |
+| keycloak | db_url, db_username, db_password, admin_username, admin_password, google_client_id, google_client_secret, m2m_secret_* |
 | booking-core | database_url, redis_url, rabbitmq_url, m2m_client_id, m2m_client_secret |
 | commerce-service | database_url, redis_url, rabbitmq_url, m2m_client_id, m2m_client_secret |
 | social-service | mongodb_uri, redis_url, m2m_client_id, m2m_client_secret |

@@ -49,6 +49,8 @@
     "ai_db": "ai",
     "ai_user": "ai",
     "identity_db": "identity",
-    "identity_user": "identity"
+    "identity_user": "identity",
+    "keycloak_db": "keycloak",
+    "keycloak_user": "keycloak"
   }
 }

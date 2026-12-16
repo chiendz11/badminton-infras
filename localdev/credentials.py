@@ -28,9 +28,15 @@ def initialize():
                 "ai_password": "ai_dev",
                 "identity_password": "identity_dev",
                 "commerce_password": "commerce_dev",
+                "keycloak_password": "keycloak_dev",
                 "admin_password": secrets.token_hex(24),
             },
             "jwt_secret": secrets.token_hex(32),
+            "keycloak_admin_password": secrets.token_hex(16),
+            "google_oauth": {
+                "client_id": "unconfigured-google-client-id",
+                "client_secret": "unconfigured-google-client-secret",
+            },
             "metrics_token": "local-monitoring-only",
             "internal_service_token": "local-internal-token",
             "llm_api_key": "gsk_localmockdemo",
@@ -125,6 +131,7 @@ def _default_m2m_secrets() -> dict[str, str]:
             "content-service",
             "social-service",
             "notification-service",
+            "identity-provisioner",
         )
     }
 
@@ -194,12 +201,20 @@ def _load_or_upgrade_credentials() -> dict:
         "content-service",
         "social-service",
         "notification-service",
+        "identity-provisioner",
     ):
         secret = str(m2m.get(client_id, ""))
         if len(secret) < 32 or "change-me" in secret:
             m2m[client_id] = secrets.token_hex(24)
             changed = True
     creds["m2m"] = m2m
+    pg = creds.setdefault("postgres", {})
+    if not pg.get("keycloak_password"):
+        pg["keycloak_password"] = "keycloak_dev"
+        changed = True
+    if not creds.get("keycloak_admin_password"):
+        creds["keycloak_admin_password"] = secrets.token_hex(16)
+        changed = True
     if changed:
         write_json(LOCAL / "credentials.json", creds)
     return creds
@@ -213,6 +228,7 @@ def seed_localstack_secrets():
     ai_pw = creds["postgres"].get("ai_password", "ai_dev")
     identity_pw = creds["postgres"].get("identity_password", "identity_dev")
     commerce_pw = creds["postgres"].get("commerce_password", "commerce_dev")
+    keycloak_pw = creds["postgres"].get("keycloak_password", "keycloak_dev")
     metrics_token = creds.get("metrics_token", "local-monitoring-only")
     internal_token = creds.get("internal_service_token", "local-internal-token")
 
@@ -220,8 +236,26 @@ def seed_localstack_secrets():
     ai_db_url = f"postgresql+psycopg://ai:{ai_pw}@postgres:5432/ai"
     identity_db_url = f"postgresql://identity:{identity_pw}@postgres:5432/identity?connect_timeout=3&pool_timeout=3"
     commerce_db_url = f"postgresql://commerce:{commerce_pw}@postgres:5432/commerce?connect_timeout=3&pool_timeout=3"
+    keycloak_db_url = f"jdbc:postgresql://postgres:5432/keycloak"
     m2m = creds["m2m"]
     m2m_clients_json = _build_m2m_clients_json(m2m)
+
+    google_file = LOCAL / "secrets/google-oauth.json"
+    google_oauth = (
+        read(google_file)
+        if google_file.is_file()
+        else creds.get("google_oauth", {})
+    )
+    google_client_id = (
+        os.environ.get("GOOGLE_CLIENT_ID")
+        or google_oauth.get("client_id")
+        or "unconfigured-google-client-id"
+    )
+    google_client_secret = (
+        os.environ.get("GOOGLE_CLIENT_SECRET")
+        or google_oauth.get("client_secret")
+        or "unconfigured-google-client-secret"
+    )
 
     secrets_to_seed = {
         "badminton/prod/llm": {
@@ -259,6 +293,24 @@ def seed_localstack_secrets():
             "database_url": identity_db_url,
             "rabbitmq_url": "amqp://guest:guest@rabbitmq:5672/",
             "m2m_clients_json": m2m_clients_json,
+            "keycloak_admin_client_id": "identity-provisioner",
+            "keycloak_admin_client_secret": m2m["identity-provisioner"],
+        },
+        "badminton/prod/keycloak-runtime": {
+            "db_url": keycloak_db_url,
+            "db_username": "keycloak",
+            "db_password": keycloak_pw,
+            "admin_username": "kc-admin",
+            "admin_password": creds["keycloak_admin_password"],
+            "google_client_id": google_client_id,
+            "google_client_secret": google_client_secret,
+            "m2m_secret_api_gateway": m2m["api-gateway"],
+            "m2m_secret_booking_core": m2m["booking-core"],
+            "m2m_secret_commerce_service": m2m["commerce-service"],
+            "m2m_secret_content_service": m2m["content-service"],
+            "m2m_secret_social_service": m2m["social-service"],
+            "m2m_secret_notification_service": m2m["notification-service"],
+            "m2m_secret_identity_provisioner": m2m["identity-provisioner"],
         },
         "badminton/prod/content-service-runtime": {
             "jwt_secret": jwt_secret,
