@@ -21,9 +21,9 @@ data "terraform_remote_state" "domain" {
 locals {
   name              = "${var.project_name}-${var.environment}"
   azs               = slice(data.aws_availability_zones.available.names, 0, var.az_count)
-  postgres_services = merge({ identity = "identity", booking = "booking", commerce = "commerce" }, var.enable_ai_database ? { ai = "ai" } : {})
-  ecr_services      = toset(["web", "admin", "api-gateway", "identity-service", "identity-service-migrations", "booking-core", "booking-core-migrations", "commerce-service", "commerce-service-migrations", "social-service", "content-service", "notification-service", "storage-service", "ai-service"])
-  secret_names      = toset(["payos", "llm", "internal-service-auth", "rabbitmq", "redis", "mongodb", "oauth", "api-gateway-runtime", "identity-service-runtime", "booking-core-runtime", "commerce-service-runtime", "social-service-runtime", "content-service-runtime", "notification-service-runtime", "storage-service-runtime", "ai-service-runtime", "argocd-image-updater-git-creds"])
+  postgres_services = merge({ identity = "identity", booking = "booking", commerce = "commerce", keycloak = "keycloak" }, var.enable_ai_database ? { ai = "ai" } : {})
+  ecr_services      = toset(["web", "admin", "api-gateway", "identity-service", "identity-service-migrations", "booking-core", "booking-core-migrations", "commerce-service", "commerce-service-migrations", "social-service", "content-service", "notification-service", "storage-service", "ai-service", "keycloak"])
+  secret_names      = toset(["payos", "llm", "internal-service-auth", "rabbitmq", "redis", "mongodb", "oauth", "api-gateway-runtime", "identity-service-runtime", "booking-core-runtime", "commerce-service-runtime", "social-service-runtime", "content-service-runtime", "notification-service-runtime", "storage-service-runtime", "ai-service-runtime", "keycloak-runtime", "argocd-image-updater-git-creds"])
   service_accounts = {
     external_secrets             = { namespace = "external-secrets", name = "external-secrets" }
     external_dns                 = { namespace = "external-dns", name = "external-dns" }

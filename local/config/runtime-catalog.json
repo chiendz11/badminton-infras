@@ -167,6 +167,21 @@
       "source_status": "implemented",
       "default_enabled": true,
       "migration": null
+    },
+    "keycloak": {
+      "dockerfile": "services/keycloak/Dockerfile",
+      "context": ".",
+      "command": [
+        "/opt/keycloak/bin/kc.sh",
+        "start",
+        "--import-realm",
+        "--optimized"
+      ],
+      "port": 8080,
+      "kind": "Deployment",
+      "source_status": "implemented",
+      "default_enabled": true,
+      "migration": null
     }
   }
 }
